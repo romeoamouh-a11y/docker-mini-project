@@ -1,0 +1,35 @@
+services:
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - notiz-netzwerk
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"          # optional – nur wenn du Redis direkt von außen testen willst
+    volumes:
+      - redis-daten:/data     # Daten bleiben auch nach docker compose down erhalten
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - notiz-netzwerk
+
+volumes:
+  redis-daten:
+
+networks:
+  notiz-netzwerk:
+    driver: bridge
